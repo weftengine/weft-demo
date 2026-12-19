@@ -1,7 +1,9 @@
-body { font-family: Inter; font-size: 14dp; color: #f2eee6; }
+/* The body is as big as the screen: without this the pointer would always be over the interface and the game would never get a click. */
+body { font-family: Inter; font-size: 14dp; color: #f2eee6; pointer-events: none; }
 
 .panel {
 	position: absolute;
+	pointer-events: auto;
 	background-color: #14110ed0;
 	border: 1dp #ffffff22;
 	border-radius: 8dp;
@@ -9,7 +11,7 @@ body { font-family: Inter; font-size: 14dp; color: #f2eee6; }
 }
 
 #info { left: 16dp; top: 16dp; width: 230dp; }
-#help { right: 16dp; top: 16dp; width: 330dp; }
+#help { right: 16dp; top: 16dp; width: 350dp; }
 #options { left: 50%; top: 50%; margin-left: -160dp; margin-top: -170dp; width: 320dp; }
 
 h1 { font-size: 18dp; font-weight: bold; margin: 0 0 2dp 0; }
