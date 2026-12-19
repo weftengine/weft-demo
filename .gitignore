@@ -1,0 +1,9 @@
+# What the import makes (models, textures, shaders): rebuilt from the sources, 0.5 GB or more.
+/game/imported/
+# The assets are fetched, never committed (game/models/sponza/.gitignore holds the rule for that folder).
+# Builds and exports.
+/Bin/
+/out/
+.env
+*.log
+.vscode/

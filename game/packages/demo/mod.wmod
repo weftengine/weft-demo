@@ -1,0 +1,3 @@
+<Mod id="demo" name="Weft Demo" version="0.1.0" author="The Weft Authors" description="The demo's scripts, behaviours and user interface." apiVersion="1">
+  <Script path="main.luau"/>
+</Mod>

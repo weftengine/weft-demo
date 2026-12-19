@@ -1,0 +1,5 @@
+# Intel's New Sponza (CC BY 4.0) is fetched by tools/fetch-assets.sh and never committed; only the import settings (and their UIDs) are.
+*
+!.gitignore
+!*.wimp
+!*/

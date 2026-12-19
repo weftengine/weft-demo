@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Material version="1" uid="uid://dk1ey57r1r5cy">
+  <Color name="baseColor" value="0.75 0.04 0.03 1"/>
+  <Float name="metallic" value="0"/>
+  <Float name="roughness" value="0.8"/>
+</Material>

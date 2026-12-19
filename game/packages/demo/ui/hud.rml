@@ -1,0 +1,40 @@
+<rml>
+<head>
+	<title>Weft demo</title>
+	<link type="text/rcss" href="hud.rcss"/>
+</head>
+<body data-model="hud">
+	<div id="info" class="panel" data-if="show_hud">
+		<h1>Weft demo</h1>
+		<p class="sub">New Sponza, scripted in Luau</p>
+		<div class="row"><span class="k">Time</span><span class="v">{{clock}} {{phase}}</span></div>
+		<div class="row"><span class="k">Day speed</span><span class="v">{{speed}}</span></div>
+		<div class="row"><span class="k">Camera</span><span class="v">{{mode}}</span></div>
+		<div class="row"><span class="k">Sky</span><span class="v">{{sky}}</span></div>
+		<div class="row"><span class="k">Balls</span><span class="v">{{balls}}</span></div>
+		<div class="row"><span class="k">Path loops</span><span class="v">{{loops}}</span></div>
+		<hr/>
+		<div class="row big"><span class="k">FPS</span><span class="v">{{fps}}</span></div>
+		<div class="row"><span class="k">Frame</span><span class="v">{{frame}}</span></div>
+		<div class="row"><span class="k">1 % low</span><span class="v">{{low}} fps</span></div>
+	</div>
+
+	<div id="help" class="panel" data-if="show_help">
+		<div data-for="entry : keys" class="row"><span class="key">{{entry.key}}</span><span class="v">{{entry.text}}</span></div>
+	</div>
+
+	<div id="options" class="panel" data-if="options_open">
+		<h1>Options</h1>
+		<p class="sub">Saved in the player's settings.</p>
+		<button data-class-on="shadows" data-event-click="toggle('shadows')">Shadows</button>
+		<button data-class-on="gtao" data-event-click="toggle('gtao')">Ambient occlusion (GTAO)</button>
+		<button data-class-on="taa" data-event-click="toggle('taa')">Temporal anti-aliasing</button>
+		<button data-class-on="bloom" data-event-click="toggle('bloom')">Bloom</button>
+		<button class="close" data-event-click="close_options()">Close</button>
+	</div>
+
+	<div id="credit">
+		"Sponza 2022" by Frank Meinl, Katica Putica, Cristiano Siqueira, Timothy Heath, Justin Prazen, Sebastian Herholz, Bruce Cherniak and Anton Kaplanyan, Intel, CC BY 4.0
+	</div>
+</body>
+</rml>

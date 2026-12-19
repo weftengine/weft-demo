@@ -1,0 +1,17 @@
+# Text with LF endings everywhere (the shell scripts need it; the engine's XML formats are diffed as XML).
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.luau text eol=lf
+*.xml text eol=lf
+*.wscn text eol=lf
+*.wmat text eol=lf
+*.wimp text eol=lf
+*.wgam text eol=lf
+*.wmod text eol=lf
+*.rml text eol=lf
+*.rcss text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.glb binary
+*.png binary
+*.jpg binary

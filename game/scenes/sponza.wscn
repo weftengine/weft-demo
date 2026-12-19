@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Scene version="1">
+  <Components>
+    <Component name="DemoCameraRig" module="mod://demo/camera_rig.luau">
+      <Field name="enabled" kind="Bool"/>
+      <Field name="fast_factor" kind="Float32"/>
+      <Field name="fov" kind="Float32"/>
+      <Field name="free_speed" kind="Float32"/>
+      <Field name="path_speed" kind="Float32"/>
+      <Field name="sensitivity" kind="Float32"/>
+    </Component>
+    <Component name="DemoDayNight" module="mod://demo/day_night.luau">
+      <Field name="day_length" kind="Float32"/>
+      <Field name="enabled" kind="Bool"/>
+      <Field name="moon_lux" kind="Float32"/>
+      <Field name="start_hour" kind="Float32"/>
+      <Field name="sun_lux" kind="Float32"/>
+      <Field name="tilt_degrees" kind="Float32"/>
+    </Component>
+    <Component name="DemoFlicker" module="mod://demo/flicker.luau">
+      <Field name="candela" kind="Float32"/>
+      <Field name="color" kind="Vector3"/>
+      <Field name="enabled" kind="Bool"/>
+      <Field name="flicker" kind="Float32"/>
+      <Field name="speed" kind="Float32"/>
+    </Component>
+  </Components>
+  <Entity id="1" name="Sponza">
+    <ModelRenderer Model="res://models/sponza/NewSponza_Main_glTF_003.gltf|uid://70z457rd424gd"/>
+    <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
+  </Entity>
+  <Entity id="2" name="Sun">
+    <DemoDayNight day_length="240" enabled="true" moon_lux="0.3" start_hour="9" sun_lux="110000" tilt_degrees="25"/>
+    <Light Color="1 1 1" Intensity="110000" Range="0" InnerCone="0" OuterCone="0" Kind="0" CastsShadows="true"/>
+    <Transform Position="0 20 0" Rotation="-0.5 0.2 0.1 0.84" Scale="1 1 1"/>
+  </Entity>
+  <Entity id="3" name="Sky">
+    <PostProcess Gtao="true" GtaoRadius="0.75" GtaoStrength="1" Taa="true" TaaBlendFactor="0.1" Bloom="true" BloomIntensity="0.04" BloomThreshold="1" BloomSoftKnee="0.5"/>
+    <SkyEnvironment Source="0" BrightnessStops="0" Rotation="0" GroundAlbedo="0.3 0.3 0.3"/>
+    <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
+  </Entity>
+  <Entity id="4" name="Camera">
+    <CameraComponent FovDegrees="70" Near="0.1" ClusterFar="200"/>
+    <DemoCameraRig enabled="true" fast_factor="4" fov="70" free_speed="4" path_speed="1" sensitivity="0.0025"/>
+    <MainCamera/>
+    <Transform Position="-12 1.7 0" Rotation="0 0.7071068 0 0.7071068" Scale="1 1 1"/>
+  </Entity>
+  <Entity id="5" name="Lamps">
+    <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
+    <Entity id="6" name="lamp_1st_floor_01">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-5.92859 4.17139 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="7" name="lamp_1st_floor_02">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-1.84945 4.17139 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="8" name="lamp_1st_floor_03">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="2.19358 4.17139 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="9" name="lamp_1st_floor_04">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="6.14183 4.17139 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="10" name="lamp_1st_floor_05">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="10.0243 4.17139 4.75748" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="11" name="lamp_1st_floor_06">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-9.82472 4.17139 -4.80631" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="12" name="lamp_1st_floor_07">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-5.92859 4.17139 -4.80631" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="13" name="lamp_1st_floor_08">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-1.84945 4.17139 -4.80631" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="14" name="lamp_1st_floor_09">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="2.19358 4.17139 -4.80631" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="15" name="lamp_1st_floor_10">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="6.14183 4.17139 -4.80631" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="16" name="lamp_1st_floor_11">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="10.0243 4.17139 -4.791" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="17" name="lamp_1st_floor_12">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="15.6192 3.27584 -0.917435" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="18" name="lamp_1st_floor_13">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-9.82472 4.17139 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="19" name="lamp_1st_floor_14">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-13.59 3.86779 0.065918" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="20" name="lamp_2nd_floor_01">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-9.76595 9.28523 4.74217" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="21" name="lamp_2nd_floor_02">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="2.1615 9.28523 4.66503" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="22" name="lamp_2nd_floor_03">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="10.0753 9.28523 4.72581" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="23" name="lamp_2nd_floor_04">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="10.0753 9.28523 -4.72711" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="24" name="lamp_2nd_floor_05">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="2.09372 9.28523 -4.65407" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="25" name="lamp_2nd_floor_06">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-5.84765 9.28523 -4.66314" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="26" name="lamp_2nd_floor_07">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-9.7511 9.28523 -4.72957" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+    <Entity id="27" name="lamp_2nd_floor_08">
+      <DemoFlicker candela="1200" color="1 0.46 0.12" enabled="true" flicker="0.12" speed="7"/>
+      <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
+      <Transform Position="-5.84838 9.28523 4.66503" Rotation="0 0 0 1" Scale="1 1 1"/>
+    </Entity>
+  </Entity>
+</Scene>

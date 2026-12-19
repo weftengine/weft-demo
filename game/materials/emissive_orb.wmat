@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Material version="1" uid="uid://46eb5hq243np4">
+  <Color name="baseColor" value="0.9 0.9 0.9 1"/>
+  <Float name="metallic" value="0"/>
+  <Float name="roughness" value="0.4"/>
+  <Vec3 name="emissive" value="40 24 6"/>
+</Material>

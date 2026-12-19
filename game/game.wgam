@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Game name="Weft Demo" organization="weftengine" version="0.1.0" executable="WeftDemo" identifier="org.weftengine.demo"
+      description="A showcase and benchmark of the Weft engine: Intel's New Sponza, a day and night cycle and a scripted camera." copyright="Copyright 2026 The Weft Authors">
+  <EntryScene path="scenes/sponza.wscn"/>
+  <Icon path="icon.png"/>
+  <Window width="1600" height="900" fullscreen="false" resizable="true"/>
+</Game>
