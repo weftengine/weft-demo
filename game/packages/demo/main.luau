@@ -11,6 +11,7 @@ local SkyEnvironment = world:component("SkyEnvironment")
 -- Settings: what the player changes is kept in user://settings.xml, and only what differs from these defaults.
 settings:define("demo.start_hour", { type = "number", default = -1, min = -1, max = 24, help = "The time of day the game starts at (-1: the sun's own start_hour)." })
 settings:define("demo.start_time", { type = "number", default = 0, min = 0, max = 100000, help = "Seconds into the fly-through the game starts at (for benchmarks and screenshots)." })
+settings:define("demo.hdr_sky", { type = "bool", default = false, help = "Start with the environment map as the sky instead of the atmosphere." })
 settings:define("demo.show_hud", { type = "bool", default = true, help = "Show the information panel." })
 settings:define("demo.show_help", { type = "bool", default = true, help = "Show the list of keys." })
 
@@ -109,6 +110,7 @@ local function clear_balls()
 end
 
 -- The sky: the atmosphere follows the sun; M switches to a picture of a sky (an environment map) for comparison.
+State.hdr_sky = settings:get("demo.hdr_sky")
 local sky = world:lookup("Sky")
 local sky_map = environments:load("res://models/sponza/textures/kloppenheim_05_4k.hdr")
 local function apply_sky()
@@ -169,7 +171,7 @@ end)
 -- Frame times for the benchmark readout: the last 10 seconds, with the 1 % low (the frame time that 99 % of the frames beat).
 local frames, cursor, window = {}, 0, 600
 local sorted = {}
-local since_readout = 0
+local since_readout = 1 -- the first frame fills the panel
 local sky_shown = nil
 ui:on_update(function(dt)
 	if dt <= 0 then

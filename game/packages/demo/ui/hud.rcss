@@ -10,7 +10,7 @@ body { font-family: Inter; font-size: 14dp; color: #f2eee6; pointer-events: none
 	padding: 12dp 14dp;
 }
 
-#info { left: 16dp; top: 16dp; width: 230dp; }
+#info { left: 16dp; top: 16dp; width: 270dp; }
 #help { right: 16dp; top: 16dp; width: 350dp; }
 #options { left: 50%; top: 50%; margin-left: -160dp; margin-top: -170dp; width: 320dp; }
 
@@ -20,7 +20,7 @@ hr { height: 1dp; background-color: #ffffff22; margin: 6dp 0; }
 
 .row { display: block; height: 20dp; }
 .row .k { display: inline-block; width: 100dp; color: #c9bfae; }
-.row .v { display: inline-block; }
+.row .v { display: inline-block; white-space: nowrap; }
 .big { font-size: 18dp; font-weight: bold; height: 26dp; }
 #help .row { height: 22dp; white-space: nowrap; }
 .key {
