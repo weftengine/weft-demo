@@ -1,0 +1,227 @@
+name: CI
+
+# Builds the engine's runtime from the engine/ submodule (NativeAOT), imports the demo's assets, smoke-tests the game and exports it for Linux, Windows and macOS.
+# A tag `v*` also attaches the three exports to a GitHub Release.
+#
+# The cost is the data, not the code, so it is cached:
+#   - New Sponza (2.1 GB of the 3.9 GB zip is what the game uses) is downloaded once by the `assets` job and cached, extracted, keyed on the zip's checksum.
+#     The other jobs restore it (`enableCrossOsArchive`: the cache is made on Linux and read on Windows and macOS).
+#   - The import (72 textures encoded to UASTC, about 10 minutes of a 4-core runner) is cached per operating system, keyed on the engine commit and the import settings.
+#   - The engine's runtime (a NativeAOT build, about 10 minutes) is cached per operating system and engine commit.
+# About 5 GB of the repository's 10 GB cache budget at most; a change of engine commit replaces the per-OS entries.
+on:
+  push:
+    branches: [main]
+    tags: ["v[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Git LFS objects are pulled by hand, for one platform only (the submodule's other platforms' binaries are not needed).
+  GIT_LFS_SKIP_SMUDGE: "1"
+  SPONZA_KEY: sponza-ead2744c1d6840e94d88519d6931e2112a8fa85574571cf9f28dcc5ea04d1683
+
+jobs:
+  assets:
+    name: Assets (New Sponza)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            game/models/sponza
+            !game/models/sponza/**/*.wimp
+            !game/models/sponza/.gitignore
+          key: ${{ env.SPONZA_KEY }}-${{ hashFiles('tools/sponza-files.txt') }}
+          enableCrossOsArchive: true
+      - name: Download and extract New Sponza (checksum verified)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: tools/fetch-assets.sh
+        env:
+          WEFT_DEMO_CACHE: ${{ runner.temp }}/weft-demo
+
+  build:
+    name: ${{ matrix.name }}
+    needs: assets
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-24.04, rid: linux-x64, lfs: "ThirdParty/*/lib/linux-x64/*", experimental: false }
+          - { name: Windows x64, os: windows-latest, rid: win-x64, lfs: "ThirdParty/*/lib/win-x64/*", experimental: false }
+          # Metal is written but untested (engine/Docs/contributing/help-wanted.md): an export for macOS is made and run without a GPU, and may fail without failing the run.
+          - { name: macOS arm64, os: macos-latest, rid: osx-arm64, lfs: "ThirdParty/*/lib/osx-universal/*,ThirdParty/*/lib/osx-arm64/*", experimental: true }
+    defaults:
+      run:
+        shell: bash
+    env:
+      WEFT_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - id: engine
+        run: echo "sha=$(git -C engine rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The engine's own composite action assumes it runs at the root of the engine's repository, so its steps are written out here for the submodule.
+      - name: Git LFS object list
+        working-directory: engine
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > ../.lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/modules/engine/lfs
+          key: lfs-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.lfs-assets-id') }}
+          restore-keys: lfs-${{ runner.os }}-${{ runner.arch }}-
+      - name: Git LFS pull (this platform's binaries)
+        working-directory: engine
+        run: git lfs pull --include="${{ matrix.lfs }}"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Engine runtime (cache)
+        id: runtime
+        uses: actions/cache@v4
+        with:
+          path: engine/Bin/publish/runtime
+          key: runtime-${{ matrix.rid }}-${{ steps.engine.outputs.sha }}
+      - name: Native libraries (Flecs, Luau, ...)
+        if: steps.runtime.outputs.cache-hit != 'true'
+        working-directory: engine
+        run: |
+          cmake -S Native -B Bin/native-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build Bin/native-build --config Release
+      - name: Engine runtime (NativeAOT publish, shaders compiled)
+        if: steps.runtime.outputs.cache-hit != 'true'
+        working-directory: engine
+        run: ./build.sh aot
+
+      - name: Vulkan (lavapipe)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan1 mesa-vulkan-drivers
+
+      - name: New Sponza (cache)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            game/models/sponza
+            !game/models/sponza/**/*.wimp
+            !game/models/sponza/.gitignore
+          key: ${{ env.SPONZA_KEY }}-${{ hashFiles('tools/sponza-files.txt') }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+
+      - name: Import (cache)
+        id: imported
+        uses: actions/cache@v4
+        with:
+          path: game/imported
+          key: imported-${{ matrix.rid }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('game/**/*.wimp', 'game/**/*.glb', 'game/**/*.wmat', 'tools/sponza-files.txt') }}
+      - name: Import the game's assets
+        timeout-minutes: 90
+        run: |
+          exe=engine/Bin/publish/runtime/Weft.Runtime
+          test -x "$exe" || exe="$exe.exe"
+          "$exe" --import game
+
+      # The game from its folder, with no GPU: the scene loads, the scripts, the behaviours and the interface run for 120 frames (any script error exits with 2).
+      - name: Smoke test, no GPU
+        timeout-minutes: 15
+        run: |
+          exe=engine/Bin/publish/runtime/Weft.Runtime
+          test -x "$exe" || exe="$exe.exe"
+          "$exe" --game game --user "$RUNNER_TEMP/user" --headless --frames 120 2>&1 | tee smoke.log
+          grep -q "demo: ready" smoke.log
+          if grep -E " (ERR|FTL) \[" smoke.log; then exit 1; fi
+
+      # The game rendered offscreen on Mesa's software rasterizer, as the engine's own CI renders its fixture game.
+      - name: Smoke test, rendered (lavapipe)
+        if: runner.os == 'Linux'
+        timeout-minutes: 20
+        run: |
+          engine/Bin/publish/runtime/Weft.Runtime --game game --user "$RUNNER_TEMP/user-rendered" --headless --gpu llvmpipe --size 640x360 --frames 20 --screenshot Bin/frame.png
+          test -s Bin/frame.png
+      - name: Screenshot
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot
+          path: Bin/frame.png
+          retention-days: 7
+
+      - name: Export (${{ matrix.rid }}, cooked)
+        timeout-minutes: 30
+        run: tools/export.sh ${{ matrix.rid }} out/${{ matrix.rid }}
+
+      - name: Exported game, run without a GPU
+        timeout-minutes: 10
+        run: |
+          cd out/${{ matrix.rid }}
+          if test -d *.app; then exe="$(ls -d *.app)/Contents/MacOS/WeftDemo"; elif test -x WeftDemo; then exe=./WeftDemo; else exe=./WeftDemo.exe; fi
+          "$exe" --headless --frames 60 --user "$RUNNER_TEMP/user-exported" 2>&1 | tee ../../exported.log
+          grep -q "demo: ready" ../../exported.log
+          test -s credits_license.txt
+          test -s CREDITS.md
+      - name: Exported game, rendered (lavapipe)
+        if: runner.os == 'Linux'
+        timeout-minutes: 20
+        run: |
+          cd out/${{ matrix.rid }}
+          ./WeftDemo --headless --gpu llvmpipe --size 640x360 --frames 10 --screenshot "$RUNNER_TEMP/exported.png" --user "$RUNNER_TEMP/user-exported-rendered"
+          test -s "$RUNNER_TEMP/exported.png"
+
+      # An archive made here keeps the executable bit; the artifact zip would not.
+      - name: Archive
+        run: |
+          mkdir -p dist
+          name="WeftDemo-${{ matrix.rid }}"
+          if test "${{ runner.os }}" = "Windows"; then
+            (cd out/${{ matrix.rid }} && 7z a -tzip -mx=1 "../../dist/$name.zip" . > /dev/null)
+          else
+            tar -C out/${{ matrix.rid }} -czf "dist/$name.tar.gz" .
+          fi
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WeftDemo-${{ matrix.rid }}
+          path: dist/*
+          retention-days: 7
+          compression-level: 0
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: WeftDemo-*
+          path: dist
+          merge-multiple: true
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Weft Demo $GITHUB_REF_NAME" --generate-notes \
+            --notes "The demo with Intel's New Sponza (CC BY 4.0, see CREDITS.md in each archive). Linux and Windows are tested; macOS is built and started without a GPU only (the engine's Metal backend is untested)."

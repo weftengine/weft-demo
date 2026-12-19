@@ -33,6 +33,8 @@
 		<button class="close" data-event-click="close_options()">Close</button>
 	</div>
 
+	<div id="toast" class="panel" data-if="has_toast">{{toast}}</div>
+
 	<div id="credit">
 		"Sponza 2022" by Frank Meinl, Katica Putica, Cristiano Siqueira, Timothy Heath, Justin Prazen, Sebastian Herholz, Bruce Cherniak and Anton Kaplanyan, Intel, CC BY 4.0
 	</div>

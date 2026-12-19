@@ -12,6 +12,7 @@ body { font-family: Inter; font-size: 14dp; color: #f2eee6; pointer-events: none
 
 #info { left: 16dp; top: 16dp; width: 270dp; }
 #help { right: 16dp; top: 16dp; width: 350dp; }
+#toast { left: 50%; bottom: 60dp; margin-left: -140dp; width: 280dp; text-align: center; font-size: 16dp; }
 #options { left: 50%; top: 50%; margin-left: -160dp; margin-top: -170dp; width: 320dp; }
 
 h1 { font-size: 18dp; font-weight: bold; margin: 0 0 2dp 0; }

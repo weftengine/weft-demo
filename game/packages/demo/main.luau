@@ -12,6 +12,7 @@ local SkyEnvironment = world:component("SkyEnvironment")
 settings:define("demo.start_hour", { type = "number", default = -1, min = -1, max = 24, help = "The time of day the game starts at (-1: the sun's own start_hour)." })
 settings:define("demo.start_time", { type = "number", default = 0, min = 0, max = 100000, help = "Seconds into the fly-through the game starts at (for benchmarks and screenshots)." })
 settings:define("demo.hdr_sky", { type = "bool", default = false, help = "Start with the environment map as the sky instead of the atmosphere." })
+settings:define("demo.debug_draw", { type = "bool", default = false, help = "Draw the physics boxes and the lamps over the picture (F3)." })
 settings:define("demo.show_hud", { type = "bool", default = true, help = "Show the information panel." })
 settings:define("demo.show_help", { type = "bool", default = true, help = "Show the list of keys." })
 
@@ -44,6 +45,7 @@ action("toggle_sky", { "M" }, false, "Atmosphere or environment map")
 action("toggle_help", { "H" }, false, "Show or hide the keys")
 action("toggle_hud", { "F2" }, false, "Show or hide the panel")
 action("toggle_options", { "Tab" }, false, "Options")
+action("toggle_debug", { "F3" }, false, "Debug drawing")
 input.contexts = { "play" }
 game.set_escape_quits(true)
 
@@ -51,7 +53,9 @@ game.set_escape_quits(true)
 
 -- Physics: the floor and the columns of the hall, so that the balls the player throws have something to bounce on.
 -- (The model has no collision shapes yet; these boxes are put where its floor and its colonnade are.)
+local static_boxes = {}
 local function static_box(name, position, half)
+	table.insert(static_boxes, { position, half })
 	local entity = world:create_entity(name)
 	world:set(entity, Transform, { Position = position, Rotation = Quat.identity, Scale = Vector3(1, 1, 1) })
 	local body = BodyDesc.new()
@@ -126,7 +130,7 @@ end
 local graphics = { "shadows", "gtao", "taa", "bloom" }
 local hud = {
 	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", sky = "Atmosphere", speed = "1x",
-	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = false,
+	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = false, toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
 	shadows = settings:get("graphics.shadows"), gtao = settings:get("graphics.gtao"), taa = settings:get("graphics.taa"), bloom = settings:get("graphics.bloom"),
 	keys = {},
 }
@@ -146,6 +150,29 @@ for _, entry in {
 	table.insert(hud.keys, { key = if entry[3] then entry[1] else input:get_label(entry[1]), text = entry[2] })
 end
 local model
+
+-- A line of text over the picture for a couple of seconds. The task waits, in game time, and takes the line back unless a newer one replaced it.
+local function show_toast(text)
+	hud.toast = text
+	hud.has_toast = true
+	model:dirty("toast")
+	model:dirty("has_toast")
+	task.delay(2.5, function()
+		if hud.toast == text then
+			hud.has_toast = false
+			model:dirty("has_toast")
+		end
+	end)
+end
+
+-- Jumps of the clock are tweens: the hour glides to its target, the long way round when it is shorter.
+local function go_to_hour(target)
+	local from = State.hour
+	local delta = (target - from + 12) % 24 - 12
+	tween.value(0, delta, 1.2, function(step)
+		State.hour = (from + step) % 24
+	end, { ease = "quad_out" })
+end
 
 function hud.toggle(event, name)
 	local value = not settings:get("graphics." .. name)
@@ -176,6 +203,15 @@ local sky_shown = nil
 ui:on_update(function(dt)
 	if dt <= 0 then
 		return
+	end
+	-- Debug drawing lasts one frame: it is asked for again each frame, in the world's own units.
+	if hud.debug then
+		for _, box in static_boxes do
+			debug_draw.box(box[1], box[2], Vector3(0.2, 1, 0.3))
+		end
+		for _, lamp in world:children(world:lookup("Lamps")) do
+			debug_draw.axes(world:get(lamp, Transform).Position, 0.4)
+		end
 	end
 	-- The sky: the atmosphere needs nothing each frame; the map's brightness follows the night.
 	if State.hdr_sky or sky_shown ~= State.hdr_sky then
@@ -225,17 +261,21 @@ input.action_fired:connect(function(name)
 	elseif name == "time_faster" then
 		State.time_scale = math.min(State.time_scale * 2, 64)
 		if State.time_scale == 0 then State.time_scale = 1 end
+		show_toast(string.format("Day speed %gx", State.time_scale))
 	elseif name == "time_slower" then
 		State.time_scale = State.time_scale / 2
 		if State.time_scale < 0.1 then State.time_scale = 0 end
+		show_toast(string.format("Day speed %gx", State.time_scale))
 	elseif name == "time_pause" then
 		State.time_scale = if State.time_scale == 0 then 1 else 0
+		show_toast(if State.time_scale == 0 then "The day is paused" else "The day goes on")
 	elseif name == "hour_back" then
-		State.hour = (State.hour - 1) % 24
+		go_to_hour(State.hour - 1)
 	elseif name == "hour_forward" then
-		State.hour = (State.hour + 1) % 24
+		go_to_hour(State.hour + 1)
 	elseif name == "toggle_sky" then
 		State.hdr_sky = not State.hdr_sky
+		show_toast(if State.hdr_sky then "Sky: environment map" else "Sky: atmosphere")
 	elseif name == "toggle_help" then
 		hud.show_help = not hud.show_help
 		settings:set("demo.show_help", hud.show_help)
@@ -244,6 +284,8 @@ input.action_fired:connect(function(name)
 		hud.show_hud = not hud.show_hud
 		settings:set("demo.show_hud", hud.show_hud)
 		model:dirty("show_hud")
+	elseif name == "toggle_debug" then
+		hud.debug = not hud.debug
 	elseif name == "toggle_options" then
 		hud.options_open = not hud.options_open
 		model:dirty("options_open")
