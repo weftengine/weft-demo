@@ -155,6 +155,7 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 20
         run: |
+          mkdir -p Bin
           engine/Bin/publish/runtime/Weft.Runtime --game game --user "$RUNNER_TEMP/user-rendered" --headless --gpu llvmpipe --size 640x360 --frames 20 --screenshot Bin/frame.png
           test -s Bin/frame.png
       - name: Screenshot
