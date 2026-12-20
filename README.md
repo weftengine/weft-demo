@@ -1,0 +1,129 @@
+# Weft Demo
+
+A showcase and benchmark for the [Weft engine](https://github.com/weftengine/weft): Intel's **New Sponza** with a scripted camera fly-through, a day and night cycle, lamps that light up at night, balls to throw, and an
+interface, all in Luau and XML data. It grows as the engine does: each feature that lands gets a place in the scene.
+
+![The courtyard at noon](docs/screenshots/day.jpg)
+
+| | |
+| --- | --- |
+| ![Night](docs/screenshots/night.jpg) | ![Dusk](docs/screenshots/dusk.jpg) |
+| ![The sky as an environment map](docs/screenshots/sky-map.jpg) | ![Free fly, balls and a toast](docs/screenshots/free-fly.jpg) |
+
+(Screenshots are rendered on Mesa's software rasterizer, lavapipe; a GPU runs it at 60 frames a second and more.)
+
+![The scene in the Weft editor](docs/screenshots/editor.jpg)
+
+## What it shows
+
+Each line is something the engine has today, with the page of the Manual that describes it. The demo uses nothing that is not in the engine.
+
+| What | In the demo | Manual |
+| --- | --- | --- |
+| Importing a glTF model and its 72 textures | `game/models/sponza/*.wimp`: textures made smaller (`maxSize="2048"`) and compressed (UASTC) on import, BC7 in an export | [Asset import](https://github.com/weftengine/weft/blob/main/Docs/manual/assets/import.md) |
+| Scenes as XML | `game/scenes/sponza.wscn`: the model, the sun, the sky, the camera, 23 lamps | [Scenes](https://github.com/weftengine/weft/blob/main/Docs/manual/scenes/scenes.md) |
+| Physically based materials | the model's own materials, and `.wmat` documents over the balls (`game/materials/`) | [Materials](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/materials.md) |
+| Sun with cascaded shadow maps | the `Sun` entity, a directional `Light` in lux | [Shadows](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/shadows.md) |
+| Atmosphere sky and image-based lighting | the `Sky` entity follows the sun; M switches to an environment map (the `.hdr` of the download) | [Sky and IBL](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/sky-and-ibl.md) |
+| Photometric lights, auto-exposure, tone mapping | 110 000 lux of sun, 1 200 cd lamps, 0.3 lux of moon: the exposure adapts from noon to midnight | [Exposure and tone mapping](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/tone-mapping.md) |
+| Point lights | 23 lamps, lit at night | [Models, lights, cameras](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/models-lights-cameras.md) |
+| GTAO, TAA, bloom | the `PostProcess` component; the Options panel switches them (player settings) | [Post-processing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/post-processing.md) |
+| **Script behaviours** | `camera_rig` (spline fly-through and free fly), `day_night` (the sun, the moon, the sky), `flicker` (each lamp): properties in the Inspector, callbacks `on_awake`, `on_start`, `on_update` | [Behaviours](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/behaviours.md) |
+| Physics | static boxes for the floor and the colonnade, dynamic bullet spheres thrown from the camera | [Physics](https://github.com/weftengine/weft/blob/main/Docs/manual/physics/physics.md) |
+| Input actions | 25 actions with contexts, analog and digital, keyboard, mouse and gamepad, rebindable | [Input](https://github.com/weftengine/weft/blob/main/Docs/manual/input/index.md) |
+| Settings | `demo.*` keys (start hour, start time, HUD...) and the graphics ones, kept in the player's `settings.xml` | [Settings](https://github.com/weftengine/weft/blob/main/Docs/manual/settings/index.md) |
+| Game UI | RmlUi: the panel, the keys, the options and a toast, from a data model that the script updates | [User interface](https://github.com/weftengine/weft/blob/main/Docs/manual/ui/index.md) |
+| Tasks and tweens | the toast is a `task.delay`; the clock jumps of `[` and `]` are a `tween.value` | [Tasks](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/tasks.md), [Tweens](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/tweens.md) |
+| Debug drawing | F3 draws the physics boxes and the lamps' axes | [Debug drawing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/debug-drawing.md) |
+| Game manifest, packs, export | `game/game.wgam`; `tools/export.sh` makes a cooked folder that runs on its own | [Manifest](https://github.com/weftengine/weft/blob/main/Docs/manual/packages/game-manifest.md), [Export](https://github.com/weftengine/weft/blob/main/Docs/manual/export/index.md) |
+| The editor | open `game/` in it: the hierarchy, the Inspector with the behaviours' properties, Play | [Editor](https://github.com/weftengine/weft/blob/main/Docs/manual/editor/editor.md) |
+
+Left out for now: sound (no licensed recording is part of the demo), animation (New Sponza has none), networking and Steam.
+
+## Controls
+
+| | |
+| --- | --- |
+| **F** | free fly or the fly-through |
+| **W A S D**, **E Q**, **Shift** | fly, up and down, hurry (free fly); the right mouse button turns the view |
+| **Left mouse** | throw a ball (at most 40 stay; **C** clears them) |
+| **=** and **-**, **P** | faster or slower day, pause the day |
+| **[** and **]** | one hour back or forward |
+| **M** | the sky: atmosphere or environment map |
+| **Tab** | options: shadows, GTAO, TAA, bloom |
+| **F2**, **H**, **F3** | hide the panel, hide the list of keys, debug drawing |
+| **Esc** | quit |
+
+The panel shows the frame rate, the frame time and the 1 % low over the last ten seconds: the demo is also a benchmark, and the fly-through is the same path every time (`demo.start_time` starts it later in the path, `demo.start_hour` at another time of day).
+
+## Run it
+
+You need the .NET 10 SDK, CMake, Ninja, a C and C++ compiler and Git LFS (see the engine's [Building](https://github.com/weftengine/weft/blob/main/Docs/getting-started/building.md)), and a GPU with Vulkan 1.3
+(Windows and Linux; macOS needs the engine's untested Metal backend).
+
+```sh
+git clone --recurse-submodules https://github.com/weftengine/weft-demo
+cd weft-demo
+tools/build-engine.sh      # the engine's runtime: NativeAOT, 10 minutes or so (engine/Bin/publish/runtime)
+tools/fetch-assets.sh      # New Sponza from Intel: 3.9 GB, checksum verified, 2.1 GB kept in game/models/sponza (tools\fetch-assets.ps1 on Windows)
+tools/import.sh            # models, textures and shaders into game/imported: 10 minutes the first time, 4 GB of memory at most
+tools/run.sh               # runs the game from its folder (any option of `Weft.Runtime --game`: --size 1920x1080, --user <dir>)
+```
+
+`tools/run.sh` fetches and imports by itself when it has to. On Windows run `engine\build.ps1 aot` for the runtime and `tools\run.ps1` for the game (`git lfs install` before cloning).
+
+**In the editor:** `dotnet run --project engine/Source/Weft.Editor -- game`, then open `scenes/sponza.wscn` from the Assets panel.
+
+**Export:** `tools/export.sh [linux-x64|win-x64|osx-arm64] [out dir]` writes a folder that runs on its own (`out/<rid>/WeftDemo`): the engine's runtime, the game in a cooked pack (textures in the GPU's form), `CREDITS.md`, `LICENSE` and Intel's
+`credits_license.txt`. An export for another platform than the machine's needs the runtime built on that platform (`WEFT_RUNTIME=<its Bin/publish/runtime>`). `WEFT_PACK_KEY` (64 hexadecimal digits) encrypts the pack;
+without it the export says so.
+
+## Layout
+
+```text
+engine/                the Weft engine, a submodule (pinned to the commit the demo was made for)
+game/                  the game folder: what `Weft.Runtime --game` and the editor open
+  game.wgam            the manifest: name, version, window, entry scene, icon
+  scenes/sponza.wscn   the scene
+  models/sponza/       Intel's New Sponza (fetched, not in git) and its import settings (in git: they hold the UIDs)
+  models/props/        the ball (generated by tools/make-ball.py)
+  materials/           the .wmat materials of the balls
+  packages/demo/       the scripts: main.luau (entry), the behaviours, lib/state.luau, ui/hud.rml
+tools/                 fetch, build, import, run and export scripts
+docs/screenshots/      the pictures of this page
+.github/workflows/     CI
+```
+
+## Continuous integration
+
+`.github/workflows/ci.yml`, on every push and pull request:
+
+1. **assets** (Linux): downloads New Sponza once, checks its SHA-256, and caches the 2.1 GB the game uses (keyed on the checksum; the other jobs and operating systems restore it).
+2. **build**, on Linux, Windows and macOS (each on its own runner): builds the engine's runtime with NativeAOT (cached per engine commit), imports the game (cached per engine commit and import settings), smoke-tests it
+   (the game runs 120 frames with no GPU; on Linux also rendered on lavapipe, and its screenshot is an artifact), exports it cooked, runs the export, and uploads it as an artifact (`WeftDemo-<rid>`, 7 days). The macOS job may fail without failing the run:
+   the engine's Metal backend is written and untested.
+3. **release**, on a tag `v*` only: attaches the three archives (with the credits) to a GitHub Release.
+
+Every job has a `timeout-minutes`, and so do the long steps. The caches stay under 6 GB of the 10 GB a repository has.
+
+## Credits
+
+The scene is **"Sponza 2022"** (Intel Sample Library, New Sponza) by Frank Meinl, Katica Putica, Cristiano Siqueira, Timothy Heath, Justin Prazen, Sebastian Herholz, Bruce Cherniak and Anton Kaplanyan, with reference photos by Katica Putica
+([princinophoto.com](https://www.princinophoto.com)), under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/). Intel asks for a citation:
+
+```bibtex
+@misc{sponza22,
+  Author = {Frank Meinl and Katica Putica and Cristiano Siqueira and Timothy Heath and Justin Prazen and Sebastian Herholz and Bruce Cherniak and Anton Kaplanyan},
+  Year = {2022},
+  Note = {https://www.intel.com/content/www/us/en/developer/topic-technology/graphics-processing-research/samples.html},
+  Title = {Intel Sample Library}
+}
+```
+
+**Changes:** the textures are reduced to 2048 pixels on their longest side and converted to GPU texture formats when the game imports them, and the geometry is repacked for the GPU; nothing else is modified. The scene is not part of this repository:
+`tools/fetch-assets.sh` downloads Intel's archive. See [CREDITS.md](CREDITS.md), which is shipped with every export along with Intel's `credits_license.txt` (their preface says the scene is for personal and educational use; this demo is free and non-commercial).
+
+## Licence
+
+The demo's own code and data (scripts, scene, interface, materials, icon, the ball) are under the [Apache License 2.0](LICENSE), like the engine. New Sponza keeps its own licence (above); the libraries the engine uses keep theirs
+(see `engine/Legal/`).
