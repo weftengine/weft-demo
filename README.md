@@ -9,6 +9,7 @@ interface, all in Luau and XML data. It grows as the engine does: each feature t
 | --- | --- |
 | ![Night](docs/screenshots/night.jpg) | ![Dusk](docs/screenshots/dusk.jpg) |
 | ![The sky as an environment map](docs/screenshots/sky-map.jpg) | ![Free fly, balls and a toast](docs/screenshots/free-fly.jpg) |
+| ![The options panel](docs/screenshots/options.jpg) | |
 
 (Screenshots are rendered on Mesa's software rasterizer, lavapipe; a GPU runs it at 60 frames a second and more.)
 
