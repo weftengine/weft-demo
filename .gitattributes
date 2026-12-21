@@ -5,6 +5,7 @@
 *.xml text eol=lf
 *.wscn text eol=lf
 *.wmat text eol=lf
+*.wphy text eol=lf
 *.wimp text eol=lf
 *.wgam text eol=lf
 *.wmod text eol=lf

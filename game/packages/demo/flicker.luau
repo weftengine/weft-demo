@@ -1,5 +1,5 @@
 --!nonstrict
--- A lamp: lit at night, dark by day, with the small unsteadiness of a flame. One of these is on each of the 23 lamps of the scene.
+-- A lamp: lit at night, dark by day (but the atrium's zone eases it on), with the small unsteadiness of a flame. One of these is on each of the 23 lamps of the scene.
 local State = require("./lib/state")
 
 local Flicker = {}
@@ -22,7 +22,9 @@ function Flicker.on_update(self, dt)
 	self.time += dt
 	local t = self.time * self.speed + self.phase
 	local waver = math.sin(t) * 0.5 + math.sin(t * 2.3 + 1.7) * 0.3 + math.sin(t * 5.1 + 0.4) * 0.2
-	local level = State.night * self.candela * (1 + waver * self.flicker)
+	-- Lit at night, and a little in daylight while the camera is in the atrium (the trigger zone: atrium.luau).
+	local lit = math.max(State.night, State.zone_glow)
+	local level = lit * self.candela * (1 + waver * self.flicker)
 	world:set(self.entity, self.Light, { Intensity = math.max(level, 0), Color = self.color })
 end
 

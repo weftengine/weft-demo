@@ -1,18 +1,23 @@
 --!nonstrict
 -- The demo's entry script. It runs once, when the game starts, after the entry scene (scenes/sponza.wscn) is loaded:
--- it defines the settings and the input actions, makes the physics bodies of the hall, opens the user interface and wires the keys.
--- The camera, the sun and the lamps are behaviours (camera_rig, day_night, flicker): see their files.
+-- it defines the settings and the input actions, opens the user interface and wires the keys.
+-- The camera, the sun, the lamps, the balls and the atrium's zone are behaviours (camera_rig, day_night, flicker, ball_thrower, ball_hits, atrium): see their files.
+-- The hall's physics is data in the scene: Collider components (the floor, the colonnade, the atrium's zone) and a mesh collider on the model itself.
 local State = require("./lib/state")
 
 local Transform = world:component("Transform")
-local ModelRenderer = world:component("ModelRenderer")
 local SkyEnvironment = world:component("SkyEnvironment")
+local PostProcess = world:component("PostProcess")
+local BallThrower = require("./ball_thrower")
 
 -- Settings: what the player changes is kept in user://settings.xml, and only what differs from these defaults.
 settings:define("demo.start_hour", { type = "number", default = -1, min = -1, max = 24, help = "The time of day the game starts at (-1: the sun's own start_hour)." })
 settings:define("demo.start_time", { type = "number", default = 0, min = 0, max = 100000, help = "Seconds into the fly-through the game starts at (for benchmarks and screenshots)." })
 settings:define("demo.hdr_sky", { type = "bool", default = false, help = "Start with the environment map as the sky instead of the atmosphere." })
-settings:define("demo.debug_draw", { type = "bool", default = false, help = "Draw the physics boxes and the lamps over the picture (F3)." })
+settings:define("demo.debug_draw", { type = "bool", default = false, help = "Draw the colliders, the atrium's zone and the lamps over the picture (F3)." })
+settings:define("demo.start_balls", { type = "int", default = 0, min = 0, max = 100, help = "Throw this many balls at the start, one every quarter of a second (for benchmarks and screenshots)." })
+settings:define("demo.pbr_neutral", { type = "bool", default = false, help = "Start with the PBR Neutral tone mapper instead of GT7 (T switches)." })
+settings:define("demo.show_options", { type = "bool", default = false, help = "Start with the options panel open (Tab)." })
 settings:define("demo.show_hud", { type = "bool", default = true, help = "Show the information panel." })
 settings:define("demo.show_help", { type = "bool", default = true, help = "Show the list of keys." })
 
@@ -42,6 +47,7 @@ action("time_pause", { "P" }, false, "Pause the day")
 action("hour_back", { "BracketLeft" }, false, "One hour back")
 action("hour_forward", { "BracketRight" }, false, "One hour forward")
 action("toggle_sky", { "M" }, false, "Atmosphere or environment map")
+action("toggle_tonemapper", { "T" }, false, "Tone mapper: GT7 or PBR Neutral")
 action("toggle_help", { "H" }, false, "Show or hide the keys")
 action("toggle_hud", { "F2" }, false, "Show or hide the panel")
 action("toggle_options", { "Tab" }, false, "Options")
@@ -51,67 +57,11 @@ game.set_escape_quits(true)
 
 -- The camera, the sun and the lamps are behaviours that scenes/sponza.wscn carries (select the entity in the editor to see their properties).
 
--- Physics: the floor and the columns of the hall, so that the balls the player throws have something to bounce on.
--- (The model has no collision shapes yet; these boxes are put where its floor and its colonnade are.)
-local static_boxes = {}
-local function static_box(name, position, half)
-	table.insert(static_boxes, { position, half })
-	local entity = world:create_entity(name)
-	world:set(entity, Transform, { Position = position, Rotation = Quat.identity, Scale = Vector3(1, 1, 1) })
-	local body = BodyDesc.new()
-	body.shape = PhysicsShape.box(half)
-	body.motion = "static"
-	body.restitution = 0.6
-	physics:add_body(entity, body)
-	return entity
-end
-static_box("Floor", Vector3(0, -0.5, 0), Vector3(14, 0.5, 6))
-local columns = 0
-for _, x in { 8.33, 4.21, 0.14, -3.9, -8.08 } do
-	for _, z in { -3.66, 3.66 } do
-		columns += 1
-		static_box(`Column_{columns}`, Vector3(x, 1.5, z), Vector3(0.5, 1.5, 0.5))
-	end
-end
-
--- Balls: thrown from the camera along its view, each with a material of materials/ over the same model. At most 40 stay.
-local ball_model = models:load("res://models/props/ball.glb")
-local ball_materials = {
-	materials:load("res://materials/chrome.wmat"),
-	materials:load("res://materials/gold.wmat"),
-	materials:load("res://materials/red_rubber.wmat"),
-	materials:load("res://materials/blue_plastic.wmat"),
-	materials:load("res://materials/emissive_orb.wmat"),
-}
-local balls = {}
-local thrown = 0
-local function throw_ball()
-	local camera = world:lookup("Camera")
-	local placed = world:get(camera, world:component("WorldTransform"))
-	local forward = placed.Rotation * Vector3(0, 0, -1)
-	thrown += 1
-	local ball = world:create_entity("Ball " .. thrown)
-	world:set(ball, Transform, { Position = placed.Position + forward * 0.8, Rotation = Quat.identity, Scale = Vector3(0.3, 0.3, 0.3) })
-	world:set(ball, ModelRenderer, { Model = ball_model, Material = ball_materials[(thrown - 1) % #ball_materials + 1] })
-	local body = BodyDesc.new()
-	body.shape = PhysicsShape.sphere(0.15)
-	body.mass = 2
-	body.restitution = 0.55
-	body.friction = 0.4
-	body.bullet = true
-	physics:add_body(ball, body)
-	physics:set_linear_velocity(ball, forward * 11)
-	table.insert(balls, ball)
-	if #balls > 40 then
-		world:destroy(table.remove(balls, 1))
-	end
-end
-local function clear_balls()
-	for _, ball in balls do
-		world:destroy(ball)
-	end
-	table.clear(balls)
-end
+-- Physics: the floor, the columns and the atrium's zone are Collider components of the scene, and the camera has a kinematic body (so that it can enter the zone).
+-- The balls are thrown by the ball_thrower behaviour on the camera; the throw and the clear are its functions.
+local camera = world:lookup("Camera")
+local thrower = world:get_behaviour(camera, BallThrower)
+assert(thrower, "the camera has the ball_thrower behaviour")
 
 -- The sky: the atmosphere follows the sun; M switches to a picture of a sky (an environment map) for comparison.
 State.hdr_sky = settings:get("demo.hdr_sky")
@@ -129,8 +79,8 @@ end
 -- The user interface: a RmlUi document with a data model. The table is the single source of truth; `dirty` tells the document.
 local graphics = { "shadows", "gtao", "taa", "bloom" }
 local hud = {
-	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", sky = "Atmosphere", speed = "1x",
-	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = false, toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
+	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", hits = "0", place = "Outside", tonemapper = "GT7", sky = "Atmosphere", speed = "1x",
+	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = settings:get("demo.show_options"), toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
 	shadows = settings:get("graphics.shadows"), gtao = settings:get("graphics.gtao"), taa = settings:get("graphics.taa"), bloom = settings:get("graphics.bloom"),
 	keys = {},
 }
@@ -140,6 +90,7 @@ for _, entry in {
 	{ "toggle_free_fly", "Free fly or fly-through" },
 	{ "Left mouse", "Throw a ball", true },
 	{ "toggle_sky", "Atmosphere or environment map" },
+	{ "toggle_tonemapper", "Tone mapper: GT7 or PBR Neutral" },
 	{ "time_pause", "Pause the day" },
 	{ "=  and  -", "Faster or slower day", true },
 	{ "[  and  ]", "One hour back or forward", true },
@@ -150,6 +101,11 @@ for _, entry in {
 	table.insert(hud.keys, { key = if entry[3] then entry[1] else input:get_label(entry[1]), text = entry[2] })
 end
 local model
+physics.debug_draw = hud.debug
+if settings:get("demo.pbr_neutral") then
+	world:set(sky, PostProcess, { Tonemapper = 1 })
+end
+hud.tonemapper = if world:get(sky, PostProcess).Tonemapper == 0 then "GT7" else "PBR Neutral"
 
 -- A line of text over the picture for a couple of seconds. The task waits, in game time, and takes the line back unless a newer one replaced it.
 local function show_toast(text)
@@ -164,6 +120,8 @@ local function show_toast(text)
 		end
 	end)
 end
+
+State.toast = show_toast -- the behaviours (the atrium's zone, the balls) show their lines through it
 
 -- Jumps of the clock are tweens: the hour glides to its target, the long way round when it is shorter.
 local function go_to_hour(target)
@@ -206,11 +164,19 @@ ui:on_update(function(dt)
 	end
 	-- Debug drawing lasts one frame: it is asked for again each frame, in the world's own units.
 	if hud.debug then
-		for _, box in static_boxes do
-			debug_draw.box(box[1], box[2], Vector3(0.2, 1, 0.3))
-		end
 		for _, lamp in world:children(world:lookup("Lamps")) do
 			debug_draw.axes(world:get(lamp, Transform).Position, 0.4)
+		end
+	end
+	-- A hard hit of a ball flashes where it was: a sphere that grows and fades for a third of a second (it draws whether F3 is on or not).
+	for i = #State.flashes, 1, -1 do
+		local flash = State.flashes[i]
+		flash.age += dt
+		if flash.age > 0.35 then
+			table.remove(State.flashes, i)
+		else
+			local k = flash.age / 0.35
+			debug_draw.sphere(flash.point, 0.08 + 0.3 * k, Vector3(1, 0.85 - 0.5 * k, 0.3) * (1 - k * 0.7))
 		end
 	end
 	-- The sky: the atmosphere needs nothing each frame; the map's brightness follows the night.
@@ -243,7 +209,9 @@ ui:on_update(function(dt)
 	hud.phase = if State.night > 0.9 then "Night" elseif State.night > 0.1 then "Dusk or dawn" else "Day"
 	hud.mode = if State.free_fly then "Free fly" else "Fly-through"
 	hud.loops = tostring(State.loops)
-	hud.balls = tostring(#balls)
+	hud.balls = tostring(State.balls)
+	hud.hits = tostring(State.hits)
+	hud.place = if State.in_atrium then "Atrium" else "Outside"
 	hud.sky = if State.hdr_sky then "Environment map" else "Atmosphere"
 	hud.speed = if State.time_scale == 0 then "paused" else string.format("%gx", State.time_scale)
 	model:dirty()
@@ -255,9 +223,9 @@ input.action_fired:connect(function(name)
 		return -- the click was on the panel
 	end
 	if name == "throw_ball" then
-		throw_ball()
+		BallThrower.throw(thrower)
 	elseif name == "clear_balls" then
-		clear_balls()
+		BallThrower.clear(thrower)
 	elseif name == "time_faster" then
 		State.time_scale = math.min(State.time_scale * 2, 64)
 		if State.time_scale == 0 then State.time_scale = 1 end
@@ -276,6 +244,13 @@ input.action_fired:connect(function(name)
 	elseif name == "toggle_sky" then
 		State.hdr_sky = not State.hdr_sky
 		show_toast(if State.hdr_sky then "Sky: environment map" else "Sky: atmosphere")
+	elseif name == "toggle_tonemapper" then
+		-- The tone mapper is a field of the scene's PostProcess component: a script sets it like any other field.
+		local mapper = 1 - world:get(sky, PostProcess).Tonemapper
+		world:set(sky, PostProcess, { Tonemapper = mapper })
+		hud.tonemapper = if mapper == 0 then "GT7" else "PBR Neutral"
+		model:dirty("tonemapper")
+		show_toast("Tone mapper: " .. hud.tonemapper)
 	elseif name == "toggle_help" then
 		hud.show_help = not hud.show_help
 		settings:set("demo.show_help", hud.show_help)
@@ -286,10 +261,22 @@ input.action_fired:connect(function(name)
 		model:dirty("show_hud")
 	elseif name == "toggle_debug" then
 		hud.debug = not hud.debug
+		physics.debug_draw = hud.debug
 	elseif name == "toggle_options" then
 		hud.options_open = not hud.options_open
 		model:dirty("options_open")
 	end
 end)
+
+-- Balls at the start, when the settings ask for them: a benchmark of the physics, and the pictures of the README.
+local start_balls = settings:get("demo.start_balls")
+if start_balls > 0 then
+	task.spawn(function()
+		for _ = 1, start_balls do
+			task.wait(0.25)
+			BallThrower.throw(thrower)
+		end
+	end)
+end
 
 print("demo: ready")

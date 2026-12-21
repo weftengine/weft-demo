@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Scene version="1" uid="uid://eg7rmzwnzt66w">
   <Components>
+    <Component name="DemoAtriumZone" module="mod://demo/atrium.luau">
+      <Field name="enabled" kind="Bool"/>
+      <Field name="ease_seconds" kind="Float32"/>
+      <Field name="lamp_glow" kind="Float32"/>
+    </Component>
+    <Component name="DemoBallThrower" module="mod://demo/ball_thrower.luau">
+      <Field name="enabled" kind="Bool"/>
+      <Field name="mass" kind="Float32"/>
+      <Field name="max_balls" kind="Int32"/>
+      <Field name="physics_material" kind="AssetRef" assetType="physicsmaterial"/>
+      <Field name="radius" kind="Float32"/>
+      <Field name="speed" kind="Float32"/>
+    </Component>
     <Component name="DemoCameraRig" module="mod://demo/camera_rig.luau">
       <Field name="enabled" kind="Bool"/>
       <Field name="fast_factor" kind="Float32"/>
@@ -26,6 +39,7 @@
     </Component>
   </Components>
   <Entity id="1" name="Sponza">
+    <Collider Shape="4" Material="res://physics/stone.wphy|uid://5zer9m467sfdq"/>
     <ModelRenderer Model="res://models/sponza/NewSponza_Main_glTF_003.gltf|uid://70z457rd424gd"/>
     <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
   </Entity>
@@ -35,14 +49,17 @@
     <Transform Position="0 20 0" Rotation="-0.5 0.2 0.1 0.84" Scale="1 1 1"/>
   </Entity>
   <Entity id="3" name="Sky">
-    <PostProcess Gtao="true" GtaoRadius="0.75" GtaoStrength="1" Taa="true" TaaBlendFactor="0.1" Bloom="true" BloomIntensity="0.04" BloomThreshold="1" BloomSoftKnee="0.5"/>
+    <PostProcess ExposureMode="0" ExposureCompensation="-1" Gtao="true" GtaoRadius="0.75" GtaoStrength="1" Taa="true" TaaBlendFactor="0.1" Bloom="true" BloomIntensity="0.04" BloomThreshold="1" BloomSoftKnee="0.5"/>
     <SkyEnvironment Source="0" BrightnessStops="0" Rotation="0" GroundAlbedo="0.3 0.3 0.3"/>
     <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
   </Entity>
   <Entity id="4" name="Camera">
     <CameraComponent FovDegrees="70" Near="0.1" ClusterFar="200"/>
+    <Collider Shape="1" Radius="0.3" Layer="1"/>
+    <DemoBallThrower enabled="true" mass="2" max_balls="40" physics_material="res://physics/bouncy.wphy|uid://0ssn0azzq4r2e" radius="0.15" speed="11"/>
     <DemoCameraRig enabled="true" fast_factor="4" fov="70" free_speed="4" path_speed="1" sensitivity="0.0025"/>
     <MainCamera/>
+    <Rigidbody Motion="1"/>
     <Transform Position="-12 1.7 0" Rotation="0 0.7071068 0 0.7071068" Scale="1 1 1"/>
   </Entity>
   <Entity id="5" name="Lamps">
@@ -157,5 +174,11 @@
       <Light Color="1 0.46 0.12" Intensity="0" Range="14" InnerCone="0" OuterCone="0" Kind="1" CastsShadows="false"/>
       <Transform Position="-5.84838 9.28523 4.66503" Rotation="0 0 0 1" Scale="1 1 1"/>
     </Entity>
+  </Entity>
+  <Entity id="28" name="Atrium zone">
+    <Collider Size="14 10 6" IsTrigger="true"/>
+    <DemoAtriumZone enabled="true" ease_seconds="1.5" lamp_glow="0.6"/>
+    <Rigidbody Motion="1"/>
+    <Transform Position="0 5 0" Rotation="0 0 0 1" Scale="1 1 1"/>
   </Entity>
 </Scene>

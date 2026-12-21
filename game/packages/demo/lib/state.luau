@@ -12,6 +12,12 @@ local State = {
 	path_time = 0.0, -- seconds into the fly-through
 	loops = 0, -- how many times the fly-through has come round
 	hdr_sky = false, -- the sky is the environment map instead of the atmosphere
+	balls = 0, -- how many balls are in the hall (the ball thrower counts them)
+	hits = 0, -- how many hard hits the balls made (the balls' behaviour counts them)
+	flashes = {}, -- where the last hard hits were, for the flash that main.luau draws: { point, age }
+	in_atrium = false, -- the camera is inside the atrium's trigger zone
+	zone_glow = 0.0, -- 0 to 1: how much the zone lights the lamps in daylight (it eases in and out)
+	toast = nil, -- a function(text) that main.luau gives, so that a behaviour can show a line of text
 }
 
 return State

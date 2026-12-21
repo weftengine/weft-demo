@@ -1,4 +1,5 @@
 <Import maxSize="2048" uid="uid://70z457rd424gd" version="2" sourceHash="e04c4c540c74bdddcbd3f590a85c14119bfd5839702246a23b3a737c0cce2400">
+  <Collision kind="mesh"/>
   <SubAsset name="material/arch_stone_wall_01" uid="uid://23dct2rv28zbe"/>
   <SubAsset name="material/stone_trims_01" uid="uid://drdjk5c4sqk9b"/>
   <SubAsset name="material/metal_door" uid="uid://8e0tddhtaaknv"/>
