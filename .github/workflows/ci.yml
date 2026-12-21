@@ -6,7 +6,7 @@ name: CI
 # The cost is the data, not the code, so it is cached:
 #   - New Sponza (2.1 GB of the 3.9 GB zip is what the game uses) is downloaded once by the `assets` job and cached, extracted, keyed on the zip's checksum.
 #     The other jobs restore it (`enableCrossOsArchive`: the cache is made on Linux and read on Windows and macOS).
-#   - The import (72 textures encoded to UASTC, about 10 minutes of a 4-core runner) is cached per operating system, keyed on the engine commit and the import settings.
+#   - The import (72 textures encoded to UASTC, about 27 minutes of a 4-core runner) is cached per operating system, keyed on the engine commit and the import settings.
 #   - The engine's runtime (a NativeAOT build, about 10 minutes) is cached per operating system and engine commit.
 # About 5 GB of the repository's 10 GB cache budget at most; a change of engine commit replaces the per-OS entries.
 on:
