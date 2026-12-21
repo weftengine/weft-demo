@@ -1,6 +1,6 @@
 # Weft Demo
 
-A showcase and benchmark for the [Weft engine](https://github.com/weftengine/weft): Intel's **New Sponza** with a scripted camera fly-through, a day and night cycle, lamps that light up at night, balls to throw, and an
+A showcase and benchmark for the [Weft engine](https://github.com/weftengine/weft): Intel's **New Sponza** with a scripted camera fly-through, a day and night cycle, lamps that light up at night, balls to throw that bounce off its walls, a trigger zone in the atrium, and an
 interface, all in Luau and XML data. It grows as the engine does: each feature that lands gets a place in the scene.
 
 ![The courtyard at noon](docs/screenshots/day.jpg)
@@ -8,8 +8,8 @@ interface, all in Luau and XML data. It grows as the engine does: each feature t
 | | |
 | --- | --- |
 | ![Night](docs/screenshots/night.jpg) | ![Dusk](docs/screenshots/dusk.jpg) |
-| ![The sky as an environment map](docs/screenshots/sky-map.jpg) | ![Free fly, balls and a toast](docs/screenshots/free-fly.jpg) |
-| ![The options panel](docs/screenshots/options.jpg) | |
+| ![The sky as an environment map](docs/screenshots/sky-map.jpg) | ![Balls thrown at the hall, a hit's flash and a toast](docs/screenshots/balls.jpg) |
+| ![The options panel](docs/screenshots/options.jpg) | ![Night with the PBR Neutral tone mapper](docs/screenshots/neutral.jpg) |
 
 (Screenshots are rendered on Mesa's software rasterizer, lavapipe; a GPU runs it at 60 frames a second and more.)
 
@@ -26,20 +26,25 @@ Each line is something the engine has today, with the page of the Manual that de
 | Physically based materials | the model's own materials, and `.wmat` documents over the balls (`game/materials/`) | [Materials](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/materials.md) |
 | Sun with cascaded shadow maps | the `Sun` entity, a directional `Light` in lux | [Shadows](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/shadows.md) |
 | Atmosphere sky and image-based lighting | the `Sky` entity follows the sun; M switches to an environment map (the `.hdr` of the download) | [Sky and IBL](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/sky-and-ibl.md) |
-| Photometric lights, auto-exposure, tone mapping | 110 000 lux of sun, 1 200 cd lamps, 0.3 lux of moon: the exposure adapts from noon to midnight | [Exposure and tone mapping](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/tone-mapping.md) |
+| Photometric lights, auto-exposure, tone mapping | 110 000 lux of sun, 1 200 cd lamps, 0.3 lux of moon: the exposure adapts from noon to midnight and does not lift the night to day. Both the exposure (`ExposureMode`, `ExposureCompensation`) and the tone mapper are fields of the scene's `PostProcess`; **T** switches GT7 and PBR Neutral from Luau | [Exposure and tone mapping](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/tone-mapping.md#exposure-and-tone-mapping-in-a-scene) |
 | Point lights | 23 lamps, lit at night | [Models, lights, cameras](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/models-lights-cameras.md) |
 | GTAO, TAA, bloom | the `PostProcess` component; the Options panel switches them (player settings) | [Post-processing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/post-processing.md) |
-| **Script behaviours** | `camera_rig` (spline fly-through and free fly), `day_night` (the sun, the moon, the sky), `flicker` (each lamp): properties in the Inspector, callbacks `on_awake`, `on_start`, `on_update` | [Behaviours](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/behaviours.md) |
-| Physics | static boxes for the floor and the colonnade, dynamic bullet spheres thrown from the camera | [Physics](https://github.com/weftengine/weft/blob/main/Docs/manual/physics/physics.md) |
+| **Script behaviours** | `camera_rig` (spline fly-through and free fly), `day_night` (the sun, the moon, the sky), `flicker` (each lamp), `ball_thrower`, `ball_hits` and `atrium`: properties in the Inspector (the thrower's physics material is a file picker), callbacks `on_awake`, `on_update`, `on_collision_enter`, `on_trigger_enter` | [Behaviours](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/behaviours.md) |
+| Collision shape of a model | New Sponza is a static **triangle mesh** collider: `<Collision kind="mesh"/>` in `game/models/sponza/*.wimp` and a `Collider` of the `Sponza` entity with its shape set to Model; the balls bounce off the floor, the arches and the walls | [Collision shapes](https://github.com/weftengine/weft/blob/main/Docs/manual/assets/import.md#collision-shapes) |
+| Rigidbody and Collider components | the camera's kinematic body (a sphere), the trigger zone (a box), and the balls, whose `Rigidbody` and sphere `Collider` a script sets with `world:set` | [Rigidbodies and colliders](https://github.com/weftengine/weft/blob/main/Docs/manual/physics/rigidbody-and-colliders.md) |
+| Physics materials | `game/physics/bouncy.wphy` (the balls) and `stone.wphy` (the building, with its surface name `stone`) | [Physics materials](https://github.com/weftengine/weft/blob/main/Docs/manual/assets/formats.md#wphy-physics-material) |
+| Collision and trigger events | a ball's `on_collision_enter(self, other, contact)` counts the hard hits (`contact.speed`), flashes where they were and says what it hit (`contact.surface`); the atrium's `on_trigger_enter` and `on_trigger_exit` toast and ease the lamps on | [Collision and trigger events](https://github.com/weftengine/weft/blob/main/Docs/manual/physics/rigidbody-and-colliders.md#collision-and-trigger-events) |
 | Input actions | 25 actions with contexts, analog and digital, keyboard, mouse and gamepad, rebindable | [Input](https://github.com/weftengine/weft/blob/main/Docs/manual/input/index.md) |
 | Settings | `demo.*` keys (start hour, start time, HUD...) and the graphics ones, kept in the player's `settings.xml` | [Settings](https://github.com/weftengine/weft/blob/main/Docs/manual/settings/index.md) |
 | Game UI | RmlUi: the panel, the keys, the options and a toast, from a data model that the script updates | [User interface](https://github.com/weftengine/weft/blob/main/Docs/manual/ui/index.md) |
 | Tasks and tweens | the toast is a `task.delay`; the clock jumps of `[` and `]` are a `tween.value` | [Tasks](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/tasks.md), [Tweens](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/tweens.md) |
-| Debug drawing | F3 draws the physics boxes and the lamps' axes | [Debug drawing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/debug-drawing.md) |
+| Debug drawing | F3 draws the physics shapes (`physics.debug_draw`) and the lamps' axes; the flash of a hard hit is a `debug_draw.sphere` | [Debug drawing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/debug-drawing.md) |
 | Game manifest, packs, export | `game/game.wgam`; `tools/export.sh` makes a cooked folder that runs on its own | [Manifest](https://github.com/weftengine/weft/blob/main/Docs/manual/packages/game-manifest.md), [Export](https://github.com/weftengine/weft/blob/main/Docs/manual/export/index.md) |
 | The editor | open `game/` in it: the hierarchy, the Inspector with the behaviours' properties, Play | [Editor](https://github.com/weftengine/weft/blob/main/Docs/manual/editor/editor.md) |
 
-Left out for now: sound (no licensed recording is part of the demo), animation (New Sponza has none), networking and Steam.
+Left out for now: sound (no licensed recording is part of the demo), animation (New Sponza has none), networking and Steam, the Tracy profiler zones (the pinned engine has no `profiler` global yet) and per-slot materials (the ball has one material).
+
+**Physics, and what it costs.** New Sponza is one static triangle-mesh collider, imported with the model (`<Collision kind="mesh"/>`): it adds about 2 seconds to the first import and, in this machine's headless runs, about 4 seconds to the game's start (Jolt builds the mesh's tree when the body is made). 40 thrown balls cost the physics next to nothing.
 
 ## Controls
 
@@ -48,6 +53,7 @@ Left out for now: sound (no licensed recording is part of the demo), animation (
 | **F** | free fly or the fly-through |
 | **W A S D**, **E Q**, **Shift** | fly, up and down, hurry (free fly); the right mouse button turns the view |
 | **Left mouse** | throw a ball (at most 40 stay; **C** clears them) |
+| **T** | the tone mapper: GT7 or PBR Neutral |
 | **=** and **-**, **P** | faster or slower day, pause the day |
 | **[** and **]** | one hour back or forward |
 | **M** | the sky: atmosphere or environment map |
@@ -55,7 +61,7 @@ Left out for now: sound (no licensed recording is part of the demo), animation (
 | **F2**, **H**, **F3** | hide the panel, hide the list of keys, debug drawing |
 | **Esc** | quit |
 
-The panel shows the frame rate, the frame time and the 1 % low over the last ten seconds: the demo is also a benchmark, and the fly-through is the same path every time (`demo.start_time` starts it later in the path, `demo.start_hour` at another time of day).
+The panel shows the frame rate, the frame time and the 1 % low over the last ten seconds, where the camera is (the atrium's zone), and how many balls hit hard: the demo is also a benchmark, and the fly-through is the same path every time (`demo.start_time` starts it later in the path, `demo.start_hour` at another time of day).
 
 ## Run it
 
@@ -67,7 +73,7 @@ git clone --recurse-submodules https://github.com/weftengine/weft-demo
 cd weft-demo
 tools/build-engine.sh      # the engine's runtime: NativeAOT, 10 minutes or so (engine/Bin/publish/runtime)
 tools/fetch-assets.sh      # New Sponza from Intel: 3.9 GB, checksum verified, 2.1 GB kept in game/models/sponza (tools\fetch-assets.ps1 on Windows)
-tools/import.sh            # models, textures and shaders into game/imported: 10 minutes the first time, 4 GB of memory at most
+tools/import.sh            # models, textures and shaders into game/imported: the first time about 4 minutes on a 28-thread machine and 1.6 GB of memory (fewer cores take longer)
 tools/run.sh               # runs the game from its folder (any option of `Weft.Runtime --game`: --size 1920x1080, --user <dir>)
 ```
 
@@ -89,9 +95,10 @@ game/                  the game folder: what `Weft.Runtime --game` and the edito
   models/sponza/       Intel's New Sponza (fetched, not in git) and its import settings (in git: they hold the UIDs)
   models/props/        the ball (generated by tools/make-ball.py)
   materials/           the .wmat materials of the balls
-  packages/demo/       the scripts: main.luau (entry), the behaviours, lib/state.luau, ui/hud.rml
-tools/                 fetch, build, import, run and export scripts
-docs/screenshots/      the pictures of this page
+  physics/             the .wphy physics materials: bouncy (the balls) and stone (the building)
+  packages/demo/       the scripts: main.luau (entry), the behaviours (camera_rig, day_night, flicker, ball_thrower, ball_hits, atrium), lib/state.luau, ui/hud.rml
+tools/                 fetch, build, import, run, export and screenshot scripts
+docs/screenshots/      the pictures of this page (tools/screenshots.sh renders them: headless, on the software rasterizer)
 .github/workflows/     CI
 ```
 
