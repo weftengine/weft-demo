@@ -29,6 +29,10 @@ Each line is something the engine has today, with the page of the Manual that de
 | Photometric lights, auto-exposure, tone mapping | 110 000 lux of sun, 1 200 cd lamps, 0.3 lux of moon: the exposure adapts from noon to midnight and does not lift the night to day. Both the exposure (`ExposureMode`, `ExposureCompensation`) and the tone mapper are fields of the scene's `PostProcess`; **T** switches GT7 and PBR Neutral from Luau | [Exposure and tone mapping](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/tone-mapping.md#exposure-and-tone-mapping-in-a-scene) |
 | Point lights | 23 lamps, lit at night | [Models, lights, cameras](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/models-lights-cameras.md) |
 | GTAO, TAA, bloom | the `PostProcess` component; the Options panel switches them (player settings) | [Post-processing](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/post-processing.md) |
+| Ray tracing | the Options panel switches ray-traced shadows, reflections and ambient occlusion (player settings `graphics.ray_traced_*`, on a GPU that can trace rays) | [Ray-traced shadows](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/ray-traced-shadows.md), [Ray-traced reflections and AO](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/ray-traced-reflections.md) |
+| Global illumination | the `Global illumination` entity: a `GiVolume` of 32 by 17 by 16 m over the hall, a probe every 1.5 m, so the sun's light bounces off the stone into the arcades; the Options panel switches it (`graphics.gi`) | [Global illumination](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/global-illumination.md) |
+| Levels of detail | New Sponza's big meshes are imported with levels of detail as clusters of triangles, and the GPU draws, cluster by cluster, the coarsest level whose error stays under a pixel; the dev overlay (**F1**) colours the clusters (View: *Mesh clusters*) and has the error's slider | [Levels of detail](https://github.com/weftengine/weft/blob/main/Docs/manual/graphics/models-lights-cameras.md#levels-of-detail) |
+| Profiler | the benchmark readout is a zone of its own (`profiler.zone`) and the balls a plot (`profiler.plot`), next to the engine's zones in Tracy | [Dev tools](https://github.com/weftengine/weft/blob/main/Docs/manual/running/devtools.md) |
 | **Script behaviours** | `camera_rig` (spline fly-through and free fly), `day_night` (the sun, the moon, the sky), `flicker` (each lamp), `ball_thrower`, `ball_hits` and `atrium`: properties in the Inspector (the thrower's physics material is a file picker), callbacks `on_awake`, `on_update`, `on_collision_enter`, `on_trigger_enter` | [Behaviours](https://github.com/weftengine/weft/blob/main/Docs/manual/scripting/behaviours.md) |
 | Collision shape of a model | New Sponza is a static **triangle mesh** collider: `<Collision kind="mesh"/>` in `game/models/sponza/*.wimp` and a `Collider` of the `Sponza` entity with its shape set to Model; the balls bounce off the floor, the arches and the walls | [Collision shapes](https://github.com/weftengine/weft/blob/main/Docs/manual/assets/import.md#collision-shapes) |
 | Rigidbody and Collider components | the camera's kinematic body (a sphere), the trigger zone (a box), and the balls, whose `Rigidbody` and sphere `Collider` a script sets with `world:set` | [Rigidbodies and colliders](https://github.com/weftengine/weft/blob/main/Docs/manual/physics/rigidbody-and-colliders.md) |
@@ -42,7 +46,7 @@ Each line is something the engine has today, with the page of the Manual that de
 | Game manifest, packs, export | `game/game.wgam`; `tools/export.sh` makes a cooked folder that runs on its own | [Manifest](https://github.com/weftengine/weft/blob/main/Docs/manual/packages/game-manifest.md), [Export](https://github.com/weftengine/weft/blob/main/Docs/manual/export/index.md) |
 | The editor | open `game/` in it: the hierarchy, the Inspector with the behaviours' properties, Play | [Editor](https://github.com/weftengine/weft/blob/main/Docs/manual/editor/editor.md) |
 
-Left out for now: sound (no licensed recording is part of the demo), animation (New Sponza has none), networking and Steam, the Tracy profiler zones (the pinned engine has no `profiler` global yet) and per-slot materials (the ball has one material).
+Left out for now: sound (no licensed recording is part of the demo), animation (New Sponza has none), networking and Steam, and per-slot materials (the ball has one material).
 
 **Physics, and what it costs.** New Sponza is one static triangle-mesh collider, imported with the model (`<Collision kind="mesh"/>`): it adds about 2 seconds to the first import and, in this machine's headless runs, about 4 seconds to the game's start (Jolt builds the mesh's tree when the body is made). 40 thrown balls cost the physics next to nothing.
 
@@ -57,7 +61,7 @@ Left out for now: sound (no licensed recording is part of the demo), animation (
 | **=** and **-**, **P** | faster or slower day, pause the day |
 | **[** and **]** | one hour back or forward |
 | **M** | the sky: atmosphere or environment map |
-| **Tab** | options: shadows, GTAO, TAA, bloom |
+| **Tab** | options: shadows, ray tracing, global illumination, GTAO, TAA, bloom |
 | **F2**, **H**, **F3** | hide the panel, hide the list of keys, debug drawing |
 | **Esc** | quit |
 
@@ -77,7 +81,7 @@ tools/import.sh            # models, textures and shaders into game/imported: th
 tools/run.sh               # runs the game from its folder (any option of `Weft.Runtime --game`: --size 1920x1080, --user <dir>)
 ```
 
-`tools/run.sh` fetches and imports by itself when it has to. On Windows run `engine\build.ps1 aot` for the runtime and `tools\run.ps1` for the game (`git lfs install` before cloning).
+`tools/run.sh` fetches and imports by itself when it has to. The scripts run only a runtime built from the commit `engine/` is at: after a pull or a `git submodule update` that moves it, they say so, and `tools/build-engine.sh` builds it again. On Windows run `engine\build.ps1 aot` for the runtime and `tools\run.ps1` for the game (`git lfs install` before cloning).
 
 **In the editor:** `dotnet run --project engine/Source/Weft.Editor -- game`, then open `scenes/sponza.wscn` from the Assets panel.
 

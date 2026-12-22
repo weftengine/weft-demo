@@ -31,6 +31,7 @@
 		<button data-class-on="shadows" data-event-click="toggle('shadows')">Shadows</button>
 		<button data-class-on="ray_traced_shadows" data-event-click="toggle('ray_traced_shadows')">Ray-traced shadows (GPUs with ray tracing)</button>
 		<button data-class-on="ray_traced_reflections" data-event-click="toggle('ray_traced_reflections')">Ray-traced reflections (GPUs with ray tracing)</button>
+		<button data-class-on="gi" data-event-click="toggle('gi')">Global illumination (GPUs with ray tracing)</button>
 		<button data-class-on="gtao" data-event-click="toggle('gtao')">Ambient occlusion (GTAO)</button>
 		<button data-class-on="ray_traced_ao" data-event-click="toggle('ray_traced_ao')">Ray-traced ambient occlusion (GPUs with ray tracing)</button>
 		<button data-class-on="taa" data-event-click="toggle('taa')">Temporal anti-aliasing</button>

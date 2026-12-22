@@ -77,13 +77,16 @@ local function apply_sky()
 end
 
 -- The user interface: a RmlUi document with a data model. The table is the single source of truth; `dirty` tells the document.
-local graphics = { "shadows", "ray_traced_shadows", "ray_traced_reflections", "gtao", "ray_traced_ao", "taa", "bloom" }
+-- The engine's graphics settings the Options panel switches: each is a field of the model, named as its key without "graphics.".
+local graphics = { "shadows", "ray_traced_shadows", "ray_traced_reflections", "gi", "gtao", "ray_traced_ao", "taa", "bloom" }
 local hud = {
 	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", hits = "0", place = "Outside", tonemapper = "GT7", sky = "Atmosphere", speed = "1x",
 	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = settings:get("demo.show_options"), toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
-	shadows = settings:get("graphics.shadows"), ray_traced_shadows = settings:get("graphics.ray_traced_shadows"), ray_traced_reflections = settings:get("graphics.ray_traced_reflections"), gtao = settings:get("graphics.gtao"), ray_traced_ao = settings:get("graphics.ray_traced_ao"), taa = settings:get("graphics.taa"), bloom = settings:get("graphics.bloom"),
 	keys = {},
 }
+for _, name in graphics do
+	hud[name] = settings:get("graphics." .. name)
+end
 for _, entry in {
 	{ "W A S D", "Fly (free fly), Shift to hurry", true },
 	{ "Right mouse", "Hold to look around (free fly)", true },
@@ -158,10 +161,40 @@ local frames, cursor, window = {}, 0, 600
 local sorted = {}
 local since_readout = 1 -- the first frame fills the panel
 local sky_shown = nil
+
+-- The panel's numbers, four times a second. It sorts the window's frame times, so it is a zone of its own in the Tracy profiler (Docs/manual/running/devtools.md).
+local function refresh_readout()
+	local sum, count = 0, 0
+	table.clear(sorted)
+	for _, value in frames do
+		sum += value
+		count += 1
+		table.insert(sorted, value)
+	end
+	table.sort(sorted)
+	local average = sum / count
+	local worst = sorted[math.max(1, math.ceil(count * 0.99))]
+	hud.fps = string.format("%.0f", 1 / average)
+	hud.frame = string.format("%.1f ms", average * 1000)
+	hud.low = string.format("%.0f", 1 / worst)
+	local hour = math.floor(State.hour)
+	hud.clock = string.format("%02d:%02d", hour, math.floor((State.hour - hour) * 60))
+	hud.phase = if State.night > 0.9 then "Night" elseif State.night > 0.1 then "Dusk or dawn" else "Day"
+	hud.mode = if State.free_fly then "Free fly" else "Fly-through"
+	hud.loops = tostring(State.loops)
+	hud.balls = tostring(State.balls)
+	hud.hits = tostring(State.hits)
+	hud.place = if State.in_atrium then "Atrium" else "Outside"
+	hud.sky = if State.hdr_sky then "Environment map" else "Atmosphere"
+	hud.speed = if State.time_scale == 0 then "paused" else string.format("%gx", State.time_scale)
+	model:dirty()
+end
+
 ui:on_update(function(dt)
 	if dt <= 0 then
 		return
 	end
+	profiler.plot("Balls", State.balls)
 	-- Debug drawing lasts one frame: it is asked for again each frame, in the world's own units.
 	if hud.debug then
 		for _, lamp in world:children(world:lookup("Lamps")) do
@@ -191,30 +224,7 @@ ui:on_update(function(dt)
 		return
 	end
 	since_readout = 0
-	local sum, count = 0, 0
-	table.clear(sorted)
-	for _, value in frames do
-		sum += value
-		count += 1
-		table.insert(sorted, value)
-	end
-	table.sort(sorted)
-	local average = sum / count
-	local worst = sorted[math.max(1, math.ceil(count * 0.99))]
-	hud.fps = string.format("%.0f", 1 / average)
-	hud.frame = string.format("%.1f ms", average * 1000)
-	hud.low = string.format("%.0f", 1 / worst)
-	local hour = math.floor(State.hour)
-	hud.clock = string.format("%02d:%02d", hour, math.floor((State.hour - hour) * 60))
-	hud.phase = if State.night > 0.9 then "Night" elseif State.night > 0.1 then "Dusk or dawn" else "Day"
-	hud.mode = if State.free_fly then "Free fly" else "Fly-through"
-	hud.loops = tostring(State.loops)
-	hud.balls = tostring(State.balls)
-	hud.hits = tostring(State.hits)
-	hud.place = if State.in_atrium then "Atrium" else "Outside"
-	hud.sky = if State.hdr_sky then "Environment map" else "Atmosphere"
-	hud.speed = if State.time_scale == 0 then "paused" else string.format("%gx", State.time_scale)
-	model:dirty()
+	profiler.zone("Benchmark readout", refresh_readout)
 end)
 
 -- Keys.
