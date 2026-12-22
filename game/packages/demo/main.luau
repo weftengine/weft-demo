@@ -77,11 +77,11 @@ local function apply_sky()
 end
 
 -- The user interface: a RmlUi document with a data model. The table is the single source of truth; `dirty` tells the document.
-local graphics = { "shadows", "gtao", "taa", "bloom" }
+local graphics = { "shadows", "ray_traced_shadows", "gtao", "taa", "bloom" }
 local hud = {
 	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", hits = "0", place = "Outside", tonemapper = "GT7", sky = "Atmosphere", speed = "1x",
 	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = settings:get("demo.show_options"), toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
-	shadows = settings:get("graphics.shadows"), gtao = settings:get("graphics.gtao"), taa = settings:get("graphics.taa"), bloom = settings:get("graphics.bloom"),
+	shadows = settings:get("graphics.shadows"), ray_traced_shadows = settings:get("graphics.ray_traced_shadows"), gtao = settings:get("graphics.gtao"), taa = settings:get("graphics.taa"), bloom = settings:get("graphics.bloom"),
 	keys = {},
 }
 for _, entry in {
@@ -146,7 +146,7 @@ assert(document, "the HUD document loads")
 document:show()
 
 settings.changed:connect(function(key)
-	local name = string.match(key, "^graphics%.(%w+)$")
+	local name = string.match(key, "^graphics%.([%w_]+)$")
 	if name and hud[name] ~= nil then
 		hud[name] = settings:get(key)
 		model:dirty(name)

@@ -29,6 +29,7 @@
 		<h1>Options</h1>
 		<p class="sub">Saved in the player's settings.</p>
 		<button data-class-on="shadows" data-event-click="toggle('shadows')">Shadows</button>
+		<button data-class-on="ray_traced_shadows" data-event-click="toggle('ray_traced_shadows')">Ray-traced shadows (GPUs with ray tracing)</button>
 		<button data-class-on="gtao" data-event-click="toggle('gtao')">Ambient occlusion (GTAO)</button>
 		<button data-class-on="taa" data-event-click="toggle('taa')">Temporal anti-aliasing</button>
 		<button data-class-on="bloom" data-event-click="toggle('bloom')">Bloom</button>
