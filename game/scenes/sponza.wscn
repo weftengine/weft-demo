@@ -53,6 +53,10 @@
     <SkyEnvironment Source="0" BrightnessStops="0" Rotation="0" GroundAlbedo="0.3 0.3 0.3"/>
     <Transform Position="0 0 0" Rotation="0 0 0 1" Scale="1 1 1"/>
   </Entity>
+  <Entity id="900" name="Global illumination">
+    <GiVolume Size="32 17 16" ProbeSpacing="1.5"/>
+    <Transform Position="0 7 0" Rotation="0 0 0 1" Scale="1 1 1"/>
+  </Entity>
   <Entity id="4" name="Camera">
     <CameraComponent FovDegrees="70" Near="0.1" ClusterFar="200"/>
     <Collider Shape="1" Radius="0.3" Layer="1"/>
