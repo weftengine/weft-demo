@@ -10,10 +10,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
 rid=${1:-$("$here/rid.sh")}
 out=${2:-$root/out/$rid}
-runtime=${WEFT_RUNTIME:-$root/engine/Bin/publish/runtime}
-exe="$runtime/Weft.Runtime"
-[ -x "$exe" ] || exe="$runtime/Weft.Runtime.exe"
-[ -x "$exe" ] || { echo "Build the engine first: tools/build-engine.sh" >&2; exit 1; }
+. "$here/runtime.sh"
+# This machine's runtime makes the export; the one it puts in is the target platform's.
+runtime=${WEFT_RUNTIME:-$(dirname "$exe")}
 [ -f "$root/game/imported/index.xml" ] || "$here/import.sh"
 rm -rf "$out"
 "$exe" --export "$root/game" "$out" --target "$rid" --cooked --runtime "$runtime"

@@ -6,9 +6,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
-exe="$root/engine/Bin/publish/runtime/Weft.Runtime"
-[ -x "$exe" ] || exe="$exe.exe"
-[ -x "$exe" ] || { echo "Build the engine first: tools/build-engine.sh" >&2; exit 1; }
+. "$here/runtime.sh"
 [ -f "$root/game/imported/index.xml" ] || "$here/import.sh"
 if command -v magick >/dev/null 2>&1; then convert() { magick "$@"; }; fi
 command -v convert >/dev/null 2>&1 || { echo "ImageMagick is needed to make the JPEG files." >&2; exit 1; }

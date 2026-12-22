@@ -6,8 +6,6 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
-exe="$root/engine/Bin/publish/runtime/Weft.Runtime"
-[ -x "$exe" ] || exe="$exe.exe"
-[ -x "$exe" ] || { echo "Build the engine first: tools/build-engine.sh" >&2; exit 1; }
+. "$here/runtime.sh"
 [ -f "$root/game/imported/index.xml" ] || "$here/import.sh"
 exec "$exe" --game "$root/game" --watch "$@"
