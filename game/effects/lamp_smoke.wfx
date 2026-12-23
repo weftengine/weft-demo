@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Effect version="1" uid="uid://c96r46eraeveh">
+  <!-- A thin smoke above a lamp: lit by the scene (the lamp's own light shows in it), sorted, drifting in a curl noise. -->
+  <Emitter name="Smoke" capacity="160" duration="2" loop="true" prewarm="true">
+    <Spawn rate="14"/>
+    <Shape kind="cone" radius="0.03" angle="10"/>
+    <Lifetime min="2" max="3.2"/>
+    <Speed min="0.25" max="0.5"/>
+    <Size min="0.12" max="0.22"/>
+    <Rotation min="0" max="360" spinMin="-12" spinMax="12"/>
+    <Forces gravity="0 0.12 0" drag="0.35" noise="0.6" noiseFrequency="0.7" noiseScroll="0.25"/>
+    <Color value="0.55 0.55 0.55 1" intensity="1"/>
+    <ColorOverLife>
+      <Stop t="0" color="1 1 1 0"/>
+      <Stop t="0.2" color="1 1 1 0.5"/>
+      <Stop t="1" color="1 1 1 0"/>
+    </ColorOverLife>
+    <SizeOverLife>
+      <Key time="0" value="0.6"/>
+      <Key time="1" value="3.2"/>
+    </SizeOverLife>
+    <Render blend="alpha" lit="true" sort="depth" softness="0.25"/>
+  </Emitter>
+</Effect>

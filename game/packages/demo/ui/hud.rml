@@ -36,6 +36,7 @@
 		<button data-class-on="ray_traced_ao" data-event-click="toggle('ray_traced_ao')">Ray-traced ambient occlusion (GPUs with ray tracing)</button>
 		<button data-class-on="taa" data-event-click="toggle('taa')">Temporal anti-aliasing</button>
 		<button data-class-on="bloom" data-event-click="toggle('bloom')">Bloom</button>
+		<button data-class-on="particles" data-event-click="toggle('particles')">Particle effects (flames, smoke, sparks)</button>
 		<button class="close" data-event-click="close_options()">Close</button>
 	</div>
 

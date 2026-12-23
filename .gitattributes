@@ -6,6 +6,7 @@
 *.wscn text eol=lf
 *.wmat text eol=lf
 *.wphy text eol=lf
+*.wfx text eol=lf
 *.wimp text eol=lf
 *.wgam text eol=lf
 *.wmod text eol=lf
@@ -15,5 +16,6 @@
 *.md text eol=lf
 *.txt text eol=lf
 *.glb binary
+*.wnav binary
 *.png binary
 *.jpg binary

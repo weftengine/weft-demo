@@ -13,10 +13,12 @@ local BallThrower = require("./ball_thrower")
 -- Settings: what the player changes is kept in user://settings.xml, and only what differs from these defaults.
 settings:define("demo.start_hour", { type = "number", default = -1, min = -1, max = 24, help = "The time of day the game starts at (-1: the sun's own start_hour)." })
 settings:define("demo.start_time", { type = "number", default = 0, min = 0, max = 100000, help = "Seconds into the fly-through the game starts at (for benchmarks and screenshots)." })
+settings:define("demo.view", { type = "string", default = "", help = "Start in free fly at a place, looking at a point: six numbers, `x y z` then `x y z` (for the pictures of the README)." })
 settings:define("demo.hdr_sky", { type = "bool", default = false, help = "Start with the environment map as the sky instead of the atmosphere." })
 settings:define("demo.debug_draw", { type = "bool", default = false, help = "Draw the colliders, the atrium's zone and the lamps over the picture (F3)." })
 settings:define("demo.start_balls", { type = "int", default = 0, min = 0, max = 100, help = "Throw this many balls at the start, one every quarter of a second (for benchmarks and screenshots)." })
 settings:define("demo.pbr_neutral", { type = "bool", default = false, help = "Start with the PBR Neutral tone mapper instead of GT7 (T switches)." })
+settings:define("demo.debug_navigation", { type = "bool", default = false, help = "Draw the navigation mesh and the agents over the picture (F4)." })
 settings:define("demo.show_options", { type = "bool", default = false, help = "Start with the options panel open (Tab)." })
 settings:define("demo.show_hud", { type = "bool", default = true, help = "Show the information panel." })
 settings:define("demo.show_help", { type = "bool", default = true, help = "Show the list of keys." })
@@ -52,10 +54,11 @@ action("toggle_help", { "H" }, false, "Show or hide the keys")
 action("toggle_hud", { "F2" }, false, "Show or hide the panel")
 action("toggle_options", { "Tab" }, false, "Options")
 action("toggle_debug", { "F3" }, false, "Debug drawing")
+action("toggle_navigation", { "F4" }, false, "Navigation mesh and agents")
 input.contexts = { "play" }
 game.set_escape_quits(true)
 
--- The camera, the sun and the lamps are behaviours that scenes/sponza.wscn carries (select the entity in the editor to see their properties).
+-- The camera, the sun, the lamps, the walkers and the chain are behaviours that scenes/sponza.wscn carries (select the entity in the editor to see their properties).
 
 -- Physics: the floor, the columns and the atrium's zone are Collider components of the scene, and the camera has a kinematic body (so that it can enter the zone).
 -- The balls are thrown by the ball_thrower behaviour on the camera; the throw and the clear are its functions.
@@ -78,7 +81,7 @@ end
 
 -- The user interface: a RmlUi document with a data model. The table is the single source of truth; `dirty` tells the document.
 -- The engine's graphics settings the Options panel switches: each is a field of the model, named as its key without "graphics.".
-local graphics = { "shadows", "ray_traced_shadows", "ray_traced_reflections", "gi", "gtao", "ray_traced_ao", "taa", "bloom" }
+local graphics = { "shadows", "ray_traced_shadows", "ray_traced_reflections", "gi", "gtao", "ray_traced_ao", "taa", "bloom", "particles" }
 local hud = {
 	fps = "", frame = "", low = "", clock = "", phase = "", mode = "", loops = "0", balls = "0", hits = "0", place = "Outside", tonemapper = "GT7", sky = "Atmosphere", speed = "1x",
 	show_hud = settings:get("demo.show_hud"), show_help = settings:get("demo.show_help"), options_open = settings:get("demo.show_options"), toast = "", has_toast = false, debug = settings:get("demo.debug_draw"),
@@ -105,6 +108,8 @@ for _, entry in {
 end
 local model
 physics.debug_draw = hud.debug
+navigation.debug_draw = settings:get("demo.debug_navigation")
+navigation:seed(1) -- the walkers' random points repeat from run to run (the benchmark is the same walk every time)
 if settings:get("demo.pbr_neutral") then
 	world:set(sky, PostProcess, { Tonemapper = 1 })
 end
@@ -272,6 +277,9 @@ input.action_fired:connect(function(name)
 	elseif name == "toggle_debug" then
 		hud.debug = not hud.debug
 		physics.debug_draw = hud.debug
+	elseif name == "toggle_navigation" then
+		navigation.debug_draw = not navigation.debug_draw
+		show_toast(if navigation.debug_draw then "Navigation drawn" else "Navigation hidden")
 	elseif name == "toggle_options" then
 		hud.options_open = not hud.options_open
 		model:dirty("options_open")

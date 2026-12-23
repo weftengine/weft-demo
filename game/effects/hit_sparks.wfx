@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Effect version="1" uid="uid://6btyansmj3sd8">
+  <!-- Sparks where a ball hits hard: one burst, streaks along their flight, falling and bouncing off the floor. The cone points along the effect's up (the demo turns it along the surface's normal). -->
+  <Emitter name="Sparks" capacity="64" duration="0.1" loop="false">
+    <Spawn rate="0">
+      <Burst time="0" count="28"/>
+    </Spawn>
+    <Shape kind="cone" radius="0.02" angle="65"/>
+    <Lifetime min="0.4" max="0.9"/>
+    <Speed min="1.5" max="5.5"/>
+    <Size min="0.012" max="0.022"/>
+    <Forces gravity="0 -9.8 0" drag="0.2" noise="1.5" noiseFrequency="2"/>
+    <Collision kind="depth" bounce="0.45" friction="0.3" lifetimeLoss="0.12"/>
+    <Color value="1 0.72 0.3 1" intensity="25000"/>
+    <ColorOverLife>
+      <Stop t="0" color="1 1 1 1"/>
+      <Stop t="0.7" color="1 0.6 0.25 0.9"/>
+      <Stop t="1" color="1 0.3 0.1 0"/>
+    </ColorOverLife>
+    <Render blend="additive" facing="velocity" stretch="0.14" softness="0.02"/>
+  </Emitter>
+</Effect>

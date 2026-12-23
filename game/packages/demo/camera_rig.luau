@@ -57,12 +57,29 @@ local function sample(time: number): (vector, vector)
 	return at, look
 end
 
+-- Turns the camera to look at a point, remembering the angles for the free-fly mode.
+local function aim(self, at: vector, look: vector)
+	local forward = (look - at):normalized()
+	self.yaw = math.atan2(-forward.x, -forward.z)
+	self.pitch = math.asin(forward.y)
+end
+
 function CameraRig.on_awake(self)
 	self.Transform = world:component("Transform")
 	self.CameraComponent = world:component("CameraComponent")
 	self.yaw = 0
 	self.pitch = 0
 	State.path_time = settings:get("demo.start_time")
+	-- `demo.view` puts the camera somewhere (and the player's hands on it): the pictures of the README are taken from places the fly-through does not stop at.
+	local view = {}
+	for number in string.gmatch(settings:get("demo.view"), "%-?[%d%.]+") do
+		table.insert(view, tonumber(number))
+	end
+	if #view == 6 then
+		State.free_fly = true
+		self.free_at = Vector3(view[1], view[2], view[3])
+		aim(self, self.free_at, Vector3(view[4], view[5], view[6]))
+	end
 	-- F switches between the path and the player's hands.
 	self.connection = input.action_fired:connect(function(action)
 		if action == "toggle_free_fly" then
@@ -80,13 +97,6 @@ end
 
 function CameraRig.on_start(self)
 	world:set(self.entity, self.CameraComponent, { FovDegrees = self.fov })
-end
-
--- Turns the camera to look at a point, remembering the angles for the free-fly mode.
-local function aim(self, at: vector, look: vector)
-	local forward = (look - at):normalized()
-	self.yaw = math.atan2(-forward.x, -forward.z)
-	self.pitch = math.asin(forward.y)
 end
 
 local function rotation(self)
