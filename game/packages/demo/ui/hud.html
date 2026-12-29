@@ -1,7 +1,9 @@
-<rml>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+	<meta charset="utf-8">
 	<title>Weft demo</title>
-	<link type="text/rcss" href="hud.rcss"/>
+	<link rel="stylesheet" href="hud.css">
 </head>
 <body data-model="hud">
 	<div id="info" class="panel" data-if="show_hud">
@@ -15,7 +17,7 @@
 		<div class="row"><span class="k">Place</span><span class="v">{{place}}</span></div>
 		<div class="row"><span class="k">Balls</span><span class="v">{{balls}} ({{hits}} hard hits)</span></div>
 		<div class="row"><span class="k">Path loops</span><span class="v">{{loops}}</span></div>
-		<hr/>
+		<hr>
 		<div class="row big"><span class="k">FPS</span><span class="v">{{fps}}</span></div>
 		<div class="row"><span class="k">Frame</span><span class="v">{{frame}}</span></div>
 		<div class="row"><span class="k">1 % low</span><span class="v">{{low}} fps</span></div>
@@ -46,4 +48,4 @@
 		"Sponza 2022" by Frank Meinl, Katica Putica, Cristiano Siqueira, Timothy Heath, Justin Prazen, Sebastian Herholz, Bruce Cherniak and Anton Kaplanyan, Intel, CC BY 4.0
 	</div>
 </body>
-</rml>
+</html>

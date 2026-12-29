@@ -10,8 +10,8 @@
 *.wimp text eol=lf
 *.wgam text eol=lf
 *.wmod text eol=lf
-*.rml text eol=lf
-*.rcss text eol=lf
+*.html text eol=lf
+*.css text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
 *.txt text eol=lf

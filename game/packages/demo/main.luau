@@ -149,7 +149,7 @@ function hud.close_options()
 	model:dirty("options_open")
 end
 model = ui:open_data_model("hud", hud)
-local document = ui:load_document("mod://demo/ui/hud.rml")
+local document = ui:load_document("mod://demo/ui/hud.html")
 assert(document, "the HUD document loads")
 document:show()
 

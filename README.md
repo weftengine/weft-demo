@@ -107,7 +107,7 @@ game/                  the game folder: what `Weft.Runtime --game` and the edito
   materials/           the .wmat materials of the balls
   effects/             the .wfx particle effects: lamp_flame, lamp_smoke, hit_sparks
   physics/             the .wphy physics materials: bouncy (the balls) and stone (the building)
-  packages/demo/       the scripts: main.luau (entry), the behaviours (camera_rig, day_night, flicker, ball_thrower, ball_hits, atrium, wanderer, chain), lib/state.luau, ui/hud.rml
+  packages/demo/       the scripts: main.luau (entry), the behaviours (camera_rig, day_night, flicker, ball_thrower, ball_hits, atrium, wanderer, chain), lib/state.luau, ui/hud.html
 tools/                 fetch, build, import, run, export and screenshot scripts
 docs/screenshots/      the pictures of this page (tools/screenshots.sh renders them: headless, on the software rasterizer)
 .github/workflows/     CI
